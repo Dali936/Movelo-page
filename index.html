@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="MoVelo recovers 3D human motion, camera poses, and scene geometry as a monocular video unfolds. Explore the paper, reconstructions, and benchmark results.">
+  <meta property="og:title" content="MoVelo · World-Grounded Human Motion Recovery">
+  <meta property="og:description" content="Online human motion reconstruction with feedback from a conditional velocity field.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dali936.github.io/Movelo-page/">
+  <meta property="og:image" content="https://dali936.github.io/Movelo-page/assets/walking-teaser.webp">
+  <meta property="og:image:alt" content="A sequence of reconstructed human meshes walking across a city square.">
+  <link rel="canonical" href="https://dali936.github.io/Movelo-page/">
+  <title>MoVelo · World-Grounded Human Motion Recovery</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preload" href="assets/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to paper</a>
+  <header class="site-header" id="top">
+    <nav class="wrap nav-inner" aria-label="Page navigation">
+      <a class="brand" href="#top" aria-label="MoVelo, top of page">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>MoVelo
+      </a>
+      <div class="nav-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#demos">Demos</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <header class="paper-header wrap" aria-labelledby="paper-title">
+      <h1 id="paper-title"><span class="title-main"><span class="title-line"><span class="name">MoVelo:</span> World-Grounded</span> <span class="title-line">Human Motion Recovery</span></span> <span class="title-sub">with Feedback from Conditional Velocity Field</span></h1>
+      <ul class="authors" aria-label="Authors">
+        <li><a href="https://dali936.github.io/">Da Li</a><sup>1</sup></li>
+        <li>Xunshu Yang<sup>2</sup></li>
+        <li>Jiping Jin<sup>3</sup></li>
+        <li>Ming Li<sup>4</sup></li>
+        <li>Ce Zheng<sup>2,†</sup></li>
+      </ul>
+      <ul class="affiliations" aria-label="Affiliations">
+        <li><sup>1</sup> <a href="https://www.szu.edu.cn/">Shenzhen University</a></li>
+        <li><sup>2</sup> <a href="https://www.hust.edu.cn/">Huazhong University of Science and Technology</a></li>
+        <li><sup>3</sup> <a href="https://www.auckland.ac.nz/">University of Auckland</a></li>
+        <li><sup>4</sup> <a href="https://www.cuhk.edu.cn/">The Chinese University of Hong Kong, Shenzhen</a></li>
+      </ul>
+      <p class="correspondence">† Corresponding author</p>
+      <div class="resource-links">
+        <a class="button primary" href="#demos"><span class="film-icon" aria-hidden="true"></span> View demos</a>
+        <a class="button" href="#bibtex"><span class="braces" aria-hidden="true">{ }</span> BibTeX</a>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <!-- Set data-video to a relative MP4 path when the teaser is ready. -->
+      <figure class="teaser" data-video="">
+        <div class="figure-bar">
+          <span class="figure-title"><span class="frame-mark" aria-hidden="true"></span> Reconstruction teaser</span>
+          <span class="media-note" data-media-state>Video poster</span>
+        </div>
+        <a class="media-surface" href="assets/walking-teaser.webp" data-enlarge aria-label="Enlarge the walking-sequence teaser">
+          <img src="assets/walking-teaser.webp" width="1840" height="899" fetchpriority="high" alt="A reconstructed city square with successive human meshes tracing a walk across it. Eight input video frames appear below.">
+        </a>
+        <figcaption><span><strong>A walk through a city square.</strong> Successive body meshes share one world coordinate system.</span>
+          <a class="enlarge-link" data-enlarge href="assets/walking-teaser.webp" aria-label="Expand walking sequence">Expand</a>
+        </figcaption>
+      </figure>
+    </div>
+
+    <section id="abstract" class="wrap section abstract-section" aria-labelledby="abstract-heading">
+      <h2 id="abstract-heading">Abstract</h2>
+      <div class="prose">
+        <p>Online human motion reconstruction aims to recover 3D body motion in a common world coordinate system from a monocular video stream, using only current and past frames. Occlusions and ambiguity between body and camera motion make temporal coherence particularly challenging, as inconsistent frame-to-frame estimates can produce jitter and unreliable global trajectories.</p>
+        <p>We introduce <strong>MoVelo</strong>, which uses explicit motion feedback to refine latent human representations for current-frame mesh prediction. To encourage temporal consistency while allowing corrections from new observations, MoVelo explicitly links successive body states through a conditional velocity field. Conditioned on temporal tokens and previously reconstructed body states, this field relates joint positions, velocities, and accelerations in a fixed world reference through integration and differentiation. Inspired by physics-informed neural networks, we jointly supervise these quantities and feed field-derived motion features back into the human representations before mesh regression.</p>
+        <p>Experiments on EMDB-2 and RICH demonstrate improvements in global motion accuracy and temporal consistency. Compared with Human3R, MoVelo reduces W-MPJPE from 267.9 to 257.9 mm on EMDB-2 and from 184.9 to 170.7 mm on RICH. It also reduces world-coordinate jitter by 9.9% and 14.5%, respectively, with lower foot sliding on both datasets. These results highlight the value of explicit motion feedback for temporally coherent online human motion reconstruction in world coordinates. Our implementation will be made available upon acceptance.</p>
+      </div>
+    </section>
+
+    <section id="demos" class="wrap section" aria-labelledby="demos-heading">
+      <div class="section-heading">
+        <h2 id="demos-heading">Reconstruction gallery</h2>
+        <p>Explore the recovered motion in the scene, in the image, and along the walking trajectory.</p>
+      </div>
+      <div class="gallery">
+        <div class="gallery-tabs" role="tablist" aria-label="Reconstruction views" hidden>
+          <button type="button" role="tab" id="tab-scene" aria-controls="view-scene" aria-selected="true">Human–scene</button>
+          <button type="button" role="tab" id="tab-projection" aria-controls="view-projection" aria-selected="false" tabindex="-1">Mesh projection</button>
+          <button type="button" role="tab" id="tab-trajectories" aria-controls="view-trajectories" aria-selected="false" tabindex="-1">Trajectories</button>
+        </div>
+        <!-- Each panel accepts a new poster in the link and image, and an optional MP4 in data-video. -->
+        <div class="gallery-panel" id="view-scene">
+          <figure data-video="">
+            <a class="media-surface" data-enlarge href="assets/scene-preview.webp" aria-label="Enlarge human–scene reconstructions">
+              <img src="assets/scene-preview.webp" width="2050" height="1018" alt="Teal human meshes move along outdoor paths, bend beside a bench, and traverse a stairway within reconstructed point clouds.">
+            </a>
+            <figcaption><span><strong>Human–scene reconstruction.</strong> Meshes at successive frames are shown within the recovered scene geometry.</span><span class="media-note" data-media-state>Video poster</span></figcaption>
+          </figure>
+        </div>
+        <div class="gallery-panel" id="view-projection">
+          <figure data-video="">
+            <a class="media-surface" data-enlarge href="assets/projection-preview.webp" aria-label="Enlarge the mesh projection comparison">
+              <img src="assets/projection-preview.webp" width="2112" height="396" loading="lazy" alt="A running sequence with the input video on the left, the Human3R mesh in magenta in the middle, and the MoVelo mesh in teal on the right.">
+            </a>
+            <figcaption><span><strong>Mesh projection.</strong> The input frame, Human3R and MoVelo are shown from left to right.</span><span class="media-note" data-media-state>Video poster</span></figcaption>
+          </figure>
+        </div>
+        <div class="gallery-panel" id="view-trajectories">
+          <figure>
+            <a class="media-surface" data-enlarge href="assets/trajectory-preview.webp" aria-label="Enlarge the EMDB-2 trajectories">
+              <img src="assets/trajectory-preview.webp" width="1750" height="571" loading="lazy" alt="Top-down X–Z trajectories for three EMDB-2 walks, comparing ground truth in gray, Human3R in pink, and MoVelo in blue.">
+            </a>
+            <figcaption><span><strong>World-space trajectories.</strong> Two outdoor walks flank an indoor walk. Axes are measured in meters.</span><span class="media-note">Paper figure</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="wrap section" aria-labelledby="method-heading">
+      <div class="section-heading">
+        <h2 id="method-heading">Method overview</h2>
+        <p>At each frame, MoVelo uses the previous joint positions and the current temporal token to estimate how the body moved.</p>
+      </div>
+      <figure class="method-figure">
+        <a class="media-surface" data-enlarge href="assets/method.webp" aria-label="Enlarge the MoVelo architecture diagram">
+          <img src="assets/method.webp" width="2050" height="901" alt="MoVelo architecture. A recurrent decoder produces temporal features that condition a joint velocity field. Motion feedback refines the human representation before SMPL-X regression.">
+        </a>
+        <figcaption><span><strong>The conditional velocity field.</strong> Integrating velocity gives a joint displacement. MoVelo feeds the displacement and velocity estimates into the human features before predicting the current mesh. Its reconstructed joints become the starting state for the next frame.</span>
+          <a class="enlarge-link" data-enlarge href="assets/method.webp" aria-label="Expand the architecture diagram">Expand</a>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="results" class="wrap section" aria-labelledby="results-heading">
+      <div class="section-heading">
+        <h2 id="results-heading">Benchmark results</h2>
+        <p>MoVelo and Human3R use current and past frames. Lower values indicate better performance on all three metrics.</p>
+      </div>
+      <div class="benchmark-grid">
+        <div class="benchmark">
+          <h3 id="emdb-name">EMDB-2 <span>25 sequences</span></h3>
+          <table aria-labelledby="emdb-name">
+            <thead><tr><th scope="col">Metric</th><th scope="col">Human3R</th><th scope="col">MoVelo</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">W-MPJPE <small>(mm)</small></th><td>267.9</td><td>257.9</td></tr>
+              <tr><th scope="row">W-Jitter</th><td>225.1</td><td>202.8</td></tr>
+              <tr><th scope="row">W-FS <small>(mm)</small></th><td>31.6</td><td>29.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="benchmark">
+          <h3 id="rich-name">RICH <span>191 static-camera sequences</span></h3>
+          <table aria-labelledby="rich-name">
+            <thead><tr><th scope="col">Metric</th><th scope="col">Human3R</th><th scope="col">MoVelo</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">W-MPJPE <small>(mm)</small></th><td>184.9</td><td>170.7</td></tr>
+              <tr><th scope="row">W-Jitter</th><td>170.9</td><td>146.2</td></tr>
+              <tr><th scope="row">W-FS <small>(mm)</small></th><td>26.0</td><td>23.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="metrics-note">W-MPJPE measures world-space joint-position error over segments of up to 100 frames. W-Jitter measures scaled joint jerk. W-FS averages foot-vertex displacement when the corresponding ground-truth vertex moves less than 10 mm between frames.</p>
+    </section>
+
+    <section id="bibtex" class="wrap section citation-section" aria-labelledby="bibtex-heading">
+      <div class="citation-heading"><h2 id="bibtex-heading">BibTeX</h2><button type="button" class="copy-button" id="copy-citation" hidden>Copy citation</button></div>
+      <pre><code id="citation">@unpublished{li2026movelo,
+  title  = {{MoVelo}: World-Grounded Human Motion Recovery with Feedback from Conditional Velocity Field},
+  author = {Li, Da and Yang, Xunshu and Jin, Jiping and Li, Ming and Zheng, Ce},
+  year   = {2026},
+  note   = {Manuscript}
+}</code></pre>
+      <p class="copy-status" role="status" aria-live="polite" id="copy-status"></p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <a class="brand" href="#top" aria-label="MoVelo, back to top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>MoVelo</a>
+    <p>Page layout inspired by <a href="https://surtantheta.github.io/UniCon3R/">UniCon3R</a>.</p>
+  </footer>
+  <dialog id="figure-dialog" aria-labelledby="figure-dialog-title">
+    <div class="dialog-bar"><strong id="figure-dialog-title">Figure preview</strong><button type="button" class="close-dialog">Close</button></div>
+    <div class="dialog-image"><img alt=""></div>
+    <div class="dialog-foot"><a class="enlarge-link" id="original-image" target="_blank" rel="noopener">Open full resolution</a></div>
+  </dialog>
+</body>
+</html>
