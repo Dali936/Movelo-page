@@ -36,13 +36,16 @@
 
   <main id="main">
     <header class="paper-header wrap" aria-labelledby="paper-title">
-      <h1 id="paper-title"><span class="title-main"><span class="title-line"><span class="name">MoVelo:</span> World-Grounded</span> <span class="title-line">Human Motion Recovery</span></span> <span class="title-sub">with Feedback from Conditional Velocity Field</span></h1>
+      <h1 id="paper-title">
+        <span class="title-main">MoVelo: World-Grounded Human Motion Recovery</span>
+        <span class="title-sub">with Feedback from Conditional Velocity Field</span>
+      </h1>
       <ul class="authors" aria-label="Authors">
         <li><a href="https://dali936.github.io/">Da Li</a><sup>1</sup></li>
-        <li>Xunshu Yang<sup>2</sup></li>
-        <li>Jiping Jin<sup>3</sup></li>
-        <li>Ming Li<sup>4</sup></li>
-        <li>Ce Zheng<sup>2,†</sup></li>
+        <li><a href="https://github.com/xunshuyang">Xunshu Yang</a><sup>2</sup></li>
+        <li><a href="https://jipingjin.com/">Jiping Jin</a><sup>3</sup></li>
+        <li><a href="https://ming1993li.github.io/">Ming Li</a><sup>4</sup></li>
+        <li><a href="https://zczcwh.github.io/">Ce Zheng</a><sup>2,†</sup></li>
       </ul>
       <ul class="affiliations" aria-label="Affiliations">
         <li><sup>1</sup> <a href="https://www.szu.edu.cn/">Shenzhen University</a></li>
@@ -62,7 +65,7 @@
       <figure class="teaser" data-video="">
         <div class="figure-bar">
           <span class="figure-title"><span class="frame-mark" aria-hidden="true"></span> Reconstruction teaser</span>
-          <span class="media-note" data-media-state>Video poster</span>
+          <span class="media-note" data-media-state>Paper figure</span>
         </div>
         <a class="media-surface" href="assets/walking-teaser.webp" data-enlarge aria-label="Enlarge the walking-sequence teaser">
           <img src="assets/walking-teaser.webp" width="1840" height="899" fetchpriority="high" alt="A reconstructed city square with successive human meshes tracing a walk across it. Eight input video frames appear below.">
@@ -84,9 +87,49 @@
 
     <section id="demos" class="wrap section" aria-labelledby="demos-heading">
       <div class="section-heading">
-        <h2 id="demos-heading">Reconstruction gallery</h2>
-        <p>Explore the recovered motion in the scene, in the image, and along the walking trajectory.</p>
+        <h2 id="demos-heading">Reconstruction demos</h2>
+        <p>Four videos compare Human3R and MoVelo in the reconstructed scene and in the original camera frames.</p>
       </div>
+      <section class="demo-group" aria-labelledby="scene-clips-heading">
+        <h3 id="scene-clips-heading">Human–scene reconstruction</h3>
+        <div class="clip-grid scene-clips">
+          <figure class="clip">
+            <video controls playsinline preload="none" width="1920" height="1080" aria-labelledby="park-caption"
+                   poster="assets/videos/human-scene-1.webp" src="assets/videos/human-scene-1.mp4">
+              <a href="assets/videos/human-scene-1.mp4">Open the park path video</a>
+            </video>
+            <figcaption id="park-caption"><strong>Turning on a park path.</strong> Follow the walker’s forward motion through the turn.</figcaption>
+          </figure>
+          <figure class="clip">
+            <video controls playsinline preload="none" width="1920" height="1080" aria-labelledby="bench-caption"
+                   poster="assets/videos/human-scene-2.webp" src="assets/videos/human-scene-2.mp4">
+              <a href="assets/videos/human-scene-2.mp4">Open the courtyard bench video</a>
+            </video>
+            <figcaption id="bench-caption"><strong>Sitting up on a bench.</strong> Close-ups show where the hips and legs meet the seat.</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="demo-group" aria-labelledby="projection-clips-heading">
+        <h3 id="projection-clips-heading">Mesh projection</h3>
+        <p>From left to right, each video shows the input, Human3R and MoVelo.</p>
+        <div class="clip-grid projection-clips">
+          <figure class="clip">
+            <video controls playsinline preload="none" width="3840" height="720" aria-labelledby="running-caption"
+                   poster="assets/videos/mesh-proj-1.webp" src="assets/videos/mesh-proj-1.mp4">
+              <a href="assets/videos/mesh-proj-1.mp4">Open the running track video</a>
+            </video>
+            <figcaption id="running-caption"><strong>Running toward the camera.</strong> The wristband provides a reference for the projected wrist.</figcaption>
+          </figure>
+          <figure class="clip">
+            <video controls playsinline preload="none" width="3840" height="720" aria-labelledby="exercise-caption"
+                   poster="assets/videos/mesh-proj-2.webp" src="assets/videos/mesh-proj-2.mp4">
+              <a href="assets/videos/mesh-proj-2.mp4">Open the indoor exercise video</a>
+            </video>
+            <figcaption id="exercise-caption"><strong>Indoor exercise.</strong> Compare how each mesh follows the bent knee and outstretched hand.</figcaption>
+          </figure>
+        </div>
+      </section>
+      <h3 class="stills-heading">Reconstruction figures</h3>
       <div class="gallery">
         <div class="gallery-tabs" role="tablist" aria-label="Reconstruction views" hidden>
           <button type="button" role="tab" id="tab-scene" aria-controls="view-scene" aria-selected="true">Human–scene</button>
@@ -99,7 +142,7 @@
             <a class="media-surface" data-enlarge href="assets/scene-preview.webp" aria-label="Enlarge human–scene reconstructions">
               <img src="assets/scene-preview.webp" width="2050" height="1018" alt="Teal human meshes move along outdoor paths, bend beside a bench, and traverse a stairway within reconstructed point clouds.">
             </a>
-            <figcaption><span><strong>Human–scene reconstruction.</strong> Meshes at successive frames are shown within the recovered scene geometry.</span><span class="media-note" data-media-state>Video poster</span></figcaption>
+            <figcaption><span><strong>Human–scene reconstruction.</strong> Meshes at successive frames are shown within the recovered scene geometry.</span><span class="media-note" data-media-state>Paper figure</span></figcaption>
           </figure>
         </div>
         <div class="gallery-panel" id="view-projection">
@@ -107,7 +150,7 @@
             <a class="media-surface" data-enlarge href="assets/projection-preview.webp" aria-label="Enlarge the mesh projection comparison">
               <img src="assets/projection-preview.webp" width="2112" height="396" loading="lazy" alt="A running sequence with the input video on the left, the Human3R mesh in magenta in the middle, and the MoVelo mesh in teal on the right.">
             </a>
-            <figcaption><span><strong>Mesh projection.</strong> The input frame, Human3R and MoVelo are shown from left to right.</span><span class="media-note" data-media-state>Video poster</span></figcaption>
+            <figcaption><span><strong>Mesh projection.</strong> The input frame, Human3R and MoVelo are shown from left to right.</span><span class="media-note" data-media-state>Paper figure</span></figcaption>
           </figure>
         </div>
         <div class="gallery-panel" id="view-trajectories">
@@ -182,7 +225,6 @@
 
   <footer class="wrap footer">
     <a class="brand" href="#top" aria-label="MoVelo, back to top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>MoVelo</a>
-    <p>Page layout inspired by <a href="https://surtantheta.github.io/UniCon3R/">UniCon3R</a>.</p>
   </footer>
   <dialog id="figure-dialog" aria-labelledby="figure-dialog-title">
     <div class="dialog-bar"><strong id="figure-dialog-title">Figure preview</strong><button type="button" class="close-dialog">Close</button></div>
