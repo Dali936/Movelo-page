@@ -159,14 +159,18 @@ async function loadReconstruction() {
 function readSelection() {
   const url = new URL(location.href);
   const name = url.searchParams.get("sequence");
-  const selected = sequences.includes(name) ? name : sequences[0];
+  const legacy = Array.from(select.options).find(option => option.dataset.legacy && option.dataset.legacy === name);
+  const selected = legacy?.value ?? (sequences.includes(name) ? name : sequences[0]);
   const linkedFrame = Number(url.searchParams.get("frame"));
   const priorFrame = requestedFrame;
   requestedFrame = Number.isSafeInteger(linkedFrame) && linkedFrame > 0 ? linkedFrame - 1 : 0;
   if (name && name !== selected) {
-    url.searchParams.delete("sequence");
-    url.searchParams.delete("frame");
-    requestedFrame = 0;
+    if (legacy) url.searchParams.set("sequence", selected);
+    else {
+      url.searchParams.delete("sequence");
+      url.searchParams.delete("frame");
+      requestedFrame = 0;
+    }
     history.replaceState(history.state, "", url);
   }
   if (selected === sequence) {

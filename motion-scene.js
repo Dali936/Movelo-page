@@ -54,6 +54,8 @@ export async function loadClip(name, signal) {
   ]);
   if (meta.frameTicks.length !== meta.bodyCounts.length || points.byteLength !== meta.pointCount * 9 ||
       triangles.byteLength !== meta.indexCount * 2) throw new Error("Incomplete reconstruction");
+  if (meta.personIds && (meta.personIds.length !== meta.bodyCounts.reduce((sum, n) => sum + n, 0) ||
+      meta.personIds.some(id => !Number.isSafeInteger(id) || id < 0))) throw new Error("Invalid person tracks");
   const times = meta.frameTicks.map(t => t * meta.secondsPerTick);
   return { meta, times, indices: new Uint16Array(triangles), points,
     ...decodeMotion(motion, meta.bodyCounts, meta.vertexCount * 3) };
@@ -105,6 +107,8 @@ function overviewWidth({ meta, poses, offsets }) {
   return Math.max(meta.fitWidth, 2 * extent * meta.step + .15);
 }
 
+const personColors = [0x148f88, 0xd33f42];
+
 export class MotionScene {
   constructor(canvas) {
     this.canvas = canvas;
@@ -122,7 +126,6 @@ export class MotionScene {
     const key = new THREE.DirectionalLight(0xffffff, 2.35);
     key.position.set(-4, 7, 5);
     this.scene.add(key);
-    this.material = new THREE.MeshStandardMaterial({ color: 0x148f88, roughness: .73 });
     this.center = this.camera.position.clone();
     this.bodies = [];
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -133,6 +136,7 @@ export class MotionScene {
     for (const body of this.bodies) {
       this.scene.remove(body);
       body.geometry.dispose();
+      body.material.dispose();
     }
     this.bodies = [];
     if (this.cloud) {
@@ -149,6 +153,8 @@ export class MotionScene {
     this.clear();
     this.center.set(0, 0, 0);
     this.clip = clip;
+    const ids = clip.meta.personIds;
+    this.followId = ids?.includes(0) ? 0 : ids?.[0];
     this.overviewWidth = overviewWidth(clip);
     this.follow = follow;
     this.cloud = makeCloud(clip);
@@ -161,7 +167,7 @@ export class MotionScene {
       for (const name of ["position", "normal"]) {
         g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(stride), 3).setUsage(THREE.DynamicDrawUsage));
       }
-      const body = new THREE.Mesh(g, this.material);
+      const body = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ roughness: .73 }));
       body.frustumCulled = false;
       this.bodies.push(body);
       this.scene.add(body);
@@ -209,12 +215,19 @@ export class MotionScene {
       const body = this.bodies[index];
       body.visible = index < meta.bodyCounts[frame];
       if (!body.visible) continue;
+      const record = offsets[frame] + index;
+      const id = meta.personIds?.[record] ?? 0;
+      if (body.userData.personId !== id) {
+        body.userData.personId = id;
+        if (id < personColors.length) body.material.color.setHex(personColors[id]);
+        else body.material.color.setHSL((.62 + (id - 2) * .618034) % 1, .7, .46);
+      }
       const position = body.geometry.getAttribute("position");
-      const start = (offsets[frame] + index) * position.array.length;
+      const start = record * position.array.length;
       for (let i = 0; i < position.array.length; i++) position.array[i] = poses[start + i] * meta.step;
       position.needsUpdate = true;
       body.geometry.computeVertexNormals();
-      if (index === 0) {
+      if (meta.personIds ? id === this.followId : index === 0) {
         body.geometry.computeBoundingBox();
         body.geometry.boundingBox.getCenter(this.center);
       }

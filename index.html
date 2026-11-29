@@ -15,9 +15,9 @@
   <title>MoVelo · World-Grounded Human Motion Recovery</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preload" href="assets/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=5fbc17827cbb">
+  <link rel="stylesheet" href="style.css?v=27b1fc1eb36c">
   <script defer src="site.js?v=e94527d08302"></script>
-  <script type="module" src="motion-viewer.js?v=2cd49a13dad1"></script>
+  <script type="module" src="motion-viewer.js?v=ceb894023539"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to paper</a>
@@ -88,19 +88,14 @@
       <h2 id="demos-heading" class="visually-hidden">Reconstruction demos</h2>
       <section id="interactive-4d" class="demo-group content-block" aria-labelledby="interactive-heading">
         <h3 id="interactive-heading">4D visualization</h3>
-        <p>Explore the courtyard sequence and 5 rehabilitation exercises from any angle, alongside the synchronized input video.</p>
         <div class="motion-viewer">
           <div class="motion-picker" hidden>
-            <label for="motion-sequence">Sequence</label>
-            <select id="motion-sequence" autocomplete="off">
+            <select id="motion-sequence" aria-label="Choose a motion" autocomplete="off">
               <option value="courtyard">Courtyard Walk and Lunge</option>
-              <optgroup label="Rehabilitation exercises">
-                <option value="01-chair-sit-to-stand">01 · Chair Sit-to-Stand</option>
-                <option value="02-side-stepping-along-a-chair">02 · Side Stepping Along a Chair</option>
-                <option value="04-chair-supported-opposite-arm-and-leg-reach">04 · Chair-Supported Opposite Arm and Leg Reach</option>
-                <option value="10-forward-press-with-a-paper-plate">10 · Forward Press with a Paper Plate</option>
-                <option value="19-assisted-seated-leg-raise">19 · Assisted Seated Leg Raise</option>
-              </optgroup>
+              <option value="chair-sit-to-stand" data-legacy="01-chair-sit-to-stand">Chair Sit-to-Stand</option>
+              <option value="side-stepping-along-a-chair" data-legacy="02-side-stepping-along-a-chair">Side Stepping Along a Chair</option>
+              <option value="chair-supported-opposite-arm-and-leg-reach" data-legacy="04-chair-supported-opposite-arm-and-leg-reach">Chair-Supported Opposite Arm and Leg Reach</option>
+              <option value="assisted-seated-leg-raise" data-legacy="19-assisted-seated-leg-raise">Assisted Seated Leg Raise</option>
             </select>
             <div class="motion-navigation">
               <button type="button" data-previous aria-label="Previous sequence">Previous</button>
