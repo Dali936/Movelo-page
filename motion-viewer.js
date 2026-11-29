@@ -10,21 +10,29 @@ const readout = section.querySelector(".motion-readout");
 const follow = section.querySelector("[data-follow]");
 const cloud = section.querySelector("[data-cloud]");
 const reset = section.querySelector(".motion-reset");
-const message = section.querySelector(".motion-message");
+const message = section.querySelector("[data-view-status]");
+const missingBody = section.querySelector("[data-missing-body]");
 const retry = message.querySelector("button");
 const choices = Array.from(section.querySelectorAll("[data-sequence]"));
 
 const clips = {
   courtyard: { frames: 660, shape: "portrait", alt: "A seated person reconstructed beside a courtyard bench" },
-  rehab: { frames: 450, shape: "landscape", alt: "A person performing a leg exercise in a reconstructed indoor room" }
+  drone: { frames: 664, shape: "landscape", alt: "A person walking on a marked sports field reconstructed from drone footage" }
 };
-let selected = new URL(location.href).searchParams.get("sequence") === "rehab" ? "rehab" : "courtyard";
+const entryURL = new URL(location.href);
+if (entryURL.searchParams.get("sequence") === "rehab") {
+  entryURL.searchParams.set("sequence", "drone");
+  history.replaceState(null, "", entryURL);
+}
+const requested = entryURL.searchParams.get("sequence");
+let selected = Object.hasOwn(clips, requested) ? requested : "courtyard";
 let scene, clip, request, inputURL, frame = 0, animation = null;
 
 function status(text, canRetry = false) {
   message.querySelector("[role=status]").textContent = text;
   retry.hidden = !canRetry;
   message.hidden = !text;
+  if (text) missingBody.hidden = true;
 }
 
 function enableControls(ready) {
@@ -49,7 +57,10 @@ function showFrame(index) {
   frame = index;
   slider.value = String(index);
   readout.value = `${index + 1} / ${clip.times.length}`;
-  slider.setAttribute("aria-valuetext", `Frame ${index + 1} of ${clip.times.length}, ${clip.times[index].toFixed(2)} seconds`);
+  const hasBody = clip.meta.bodyCounts[index] > 0;
+  missingBody.hidden = hasBody || !message.hidden;
+  const timeLabel = `Frame ${index + 1} of ${clip.times.length}, ${clip.times[index].toFixed(2)} seconds`;
+  slider.setAttribute("aria-valuetext", hasBody ? timeLabel : `${timeLabel}. ${missingBody.textContent}`);
 }
 
 function frameAt(time) {
@@ -153,9 +164,9 @@ async function selectClip(name, updateURL = false) {
     canvas.hidden = false;
     scene.setClip(data, follow.checked, cloud.checked);
     clip = data;
+    status("");
     showFrame(0);
     poster.hidden = true;
-    status("");
     enableControls(true);
   } catch (error) {
     if (controller.signal.aborted) return;
