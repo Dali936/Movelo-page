@@ -166,14 +166,12 @@ h2 { font-size: clamp(1.85rem, 3.25vw, 2.6rem); font-weight: 690; line-height: 1
 .demo-group h3, .stills-heading { font-size: clamp(1.15rem, 2vw, 1.45rem); line-height: 1.25; letter-spacing: -.035em; }
 .demo-group > p { margin-top: .3rem; color: var(--muted); }
 .motion-viewer { margin-top: .85rem; overflow: hidden; border: 1px solid var(--line); border-radius: .65rem; }
-.motion-choices, .motion-timeline, .motion-tools, .motion-options { display: flex; align-items: center; }
-.motion-choices { gap: .35rem; padding: .55rem .7rem; border-bottom: 1px solid var(--line); }
-.motion-choices button, .motion-reset, .motion-message button {
+.motion-timeline, .motion-tools, .motion-options { display: flex; align-items: center; }
+.motion-reset, .motion-message button {
   min-height: 2.15rem; padding: .32rem .75rem; border: 1px solid transparent; border-radius: .36rem;
   background: white; color: var(--muted); font-size: .88rem; font-weight: 600;
 }
-.motion-choices button[aria-pressed="true"] { background: var(--tint); border-color: #aaa; color: var(--ink); }
-.motion-choices button:hover, .motion-reset:hover { color: var(--ink); background: var(--tint); }
+.motion-reset:hover { color: var(--ink); background: var(--tint); }
 .motion-stage { position: relative; isolation: isolate; height: clamp(22rem, 46vw, 30rem); background: #f4f6f5; }
 .motion-stage canvas, .motion-poster { display: block; width: 100%; height: 100%; }
 .motion-stage canvas { position: relative; touch-action: none; cursor: grab; }
@@ -181,13 +179,11 @@ h2 { font-size: clamp(1.85rem, 3.25vw, 2.6rem); font-weight: 690; line-height: 1
 .motion-stage canvas:focus-visible { outline-offset: -4px; }
 .motion-poster { position: absolute; inset: 0; object-fit: cover; }
 .motion-input {
-  position: absolute; right: .8rem; top: .8rem; width: clamp(6.6rem, 18%, 11rem);
+  position: absolute; right: .8rem; top: .8rem; width: clamp(4.5rem, 11%, 6.4rem);
   border: 1px solid #ccd3cf; border-radius: .42rem; overflow: hidden; background: white;
   pointer-events: none;
 }
-.motion-input[data-shape="portrait"] { width: clamp(4.5rem, 11%, 6.4rem); }
-.motion-input video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #e4e8e5; }
-.motion-input[data-shape="portrait"] video { aspect-ratio: 9 / 16; }
+.motion-input video { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: contain; background: #e4e8e5; }
 .motion-input figcaption { display: block; padding: .18rem .35rem; font-size: .69rem; text-align: center; color: var(--body); }
 .motion-message {
   position: absolute; left: 50%; bottom: .75rem; transform: translateX(-50%);
@@ -209,8 +205,6 @@ h2 { font-size: clamp(1.85rem, 3.25vw, 2.6rem); font-weight: 690; line-height: 1
 @media (max-width: 36rem) {
   .motion-stage { height: clamp(19rem, 86vw, 24rem); }
   .motion-input { right: .45rem; top: .45rem; }
-  .motion-choices { gap: .15rem; padding: .4rem; }
-  .motion-choices button { flex: 1; padding-inline: .25rem; font-size: .8rem; }
   .motion-timeline, .motion-tools { padding-inline: .6rem; }
   .motion-timeline { gap: .45rem; }
   .motion-readout { min-width: 4.1rem; font-size: .78rem; }

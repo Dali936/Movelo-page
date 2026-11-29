@@ -173,7 +173,7 @@ export class MotionScene {
     this.camera.position.copy(target);
     this.camera.position.y += 3.8;
     this.camera.position.z += 12;
-    this.camera.zoom = this.follow ? this.frustumHeight / 3.05 : 1;
+    this.camera.zoom = this.follow ? this.frustumHeight / 3.05 : .85;
     this.camera.updateProjectionMatrix();
     this.controls.update();
     this.render();
