@@ -15,8 +15,9 @@
   <title>MoVelo · World-Grounded Human Motion Recovery</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preload" href="assets/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script defer src="site.js"></script>
+  <script type="module" src="motion-viewer.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to paper</a>
@@ -90,8 +91,40 @@
     <section id="demos" class="wrap section" aria-labelledby="demos-heading">
       <div class="section-heading">
         <h2 id="demos-heading">Reconstruction demos</h2>
-        <p>Four videos compare Human3R and MoVelo in the reconstructed scene and in the original camera frames.</p>
+        <p>Explore MoVelo’s meshes from any angle, then compare the reconstructions with Human3R below.</p>
       </div>
+      <section id="interactive-4d" class="demo-group" aria-labelledby="interactive-heading">
+        <h3 id="interactive-heading">Interactive 4D meshes</h3>
+        <div class="motion-viewer">
+          <div class="motion-choices" role="group" aria-label="Choose a reconstruction">
+            <button type="button" data-sequence="courtyard" aria-pressed="true">Courtyard walk and lunge</button>
+            <button type="button" data-sequence="rehab" aria-pressed="false">Rehabilitation exercise</button>
+          </div>
+          <div class="motion-stage">
+            <img class="motion-poster" src="assets/4d/courtyard/preview.webp" alt="MoVelo’s reconstructed person and courtyard" loading="lazy">
+            <canvas tabindex="0" aria-label="Interactive 3D view. Drag to orbit, scroll or pinch to zoom. Use the frame slider to step through the motion."></canvas>
+            <figure class="motion-input" data-shape="portrait">
+              <video muted playsinline preload="none" poster="assets/4d/courtyard/input.webp" aria-label="Synchronized original video"></video>
+              <figcaption>Input video</figcaption>
+            </figure>
+            <div class="motion-message" hidden><span role="status"></span><button type="button" hidden>Retry</button></div>
+          </div>
+          <div class="motion-timeline">
+            <button class="motion-play" type="button" disabled>Play</button>
+            <input class="motion-scrub" type="range" min="0" max="659" step="1" value="0" aria-label="Animation frame" disabled>
+            <output class="motion-readout">1 / 660</output>
+          </div>
+          <div class="motion-tools">
+            <span class="motion-hint">Drag to orbit · Scroll or pinch to zoom</span>
+            <div class="motion-options">
+              <label><input type="checkbox" data-follow checked disabled> Follow person</label>
+              <label><input type="checkbox" data-cloud checked disabled> Scene</label>
+              <button class="motion-reset" type="button" disabled>Reset view</button>
+            </div>
+          </div>
+          <noscript>Enable JavaScript to rotate the 3D meshes and play the sequences.</noscript>
+        </div>
+      </section>
       <section class="demo-group" aria-labelledby="scene-clips-heading">
         <h3 id="scene-clips-heading">Human–scene reconstruction</h3>
         <div class="clip-grid scene-clips">
