@@ -85,6 +85,26 @@ function makeCloud(clip) {
   return cloud;
 }
 
+function overviewWidth({ meta, poses, offsets }) {
+  // The export frames the primary performer. Include the other people on narrow screens.
+  const stride = meta.vertexCount * 3;
+  const extents = [];
+  for (let frame = 0; frame < meta.bodyCounts.length; frame += 8) {
+    if (meta.bodyCounts[frame] < 2) continue;
+    let extent = 0;
+    const end = offsets[frame + 1] * stride;
+    for (let x = offsets[frame] * stride; x < end; x += 3) {
+      extent = Math.max(extent, Math.abs(poses[x]));
+    }
+    extents.push(extent);
+  }
+  if (!extents.length) return meta.fitWidth;
+  // A brief outlying prediction should not set the scale for the whole sequence.
+  extents.sort((a, b) => a - b);
+  const extent = extents[Math.floor((extents.length - 1) * .98)];
+  return Math.max(meta.fitWidth, 2 * extent * meta.step + .15);
+}
+
 export class MotionScene {
   constructor(canvas) {
     this.canvas = canvas;
@@ -127,7 +147,9 @@ export class MotionScene {
 
   setClip(clip, follow, showCloud) {
     this.clear();
+    this.center.set(0, 0, 0);
     this.clip = clip;
+    this.overviewWidth = overviewWidth(clip);
     this.follow = follow;
     this.cloud = makeCloud(clip);
     this.cloud.visible = showCloud;
@@ -156,7 +178,7 @@ export class MotionScene {
     if (!width || !height) return;
     const aspect = width / height;
     const previous = this.frustumHeight;
-    this.frustumHeight = Math.max(this.clip.meta.fitHeight, this.clip.meta.fitWidth / aspect);
+    this.frustumHeight = Math.max(this.clip.meta.fitHeight, this.overviewWidth / aspect);
     const half = this.frustumHeight / 2;
     Object.assign(this.camera, { left: -half * aspect, right: half * aspect, top: half, bottom: -half });
     if (previous && this.follow) this.camera.zoom *= this.frustumHeight / previous;

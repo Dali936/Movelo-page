@@ -12,12 +12,12 @@ const reset = section.querySelector(".motion-reset");
 const message = section.querySelector("[data-view-status]");
 const missingBody = section.querySelector("[data-missing-body]");
 const retry = message.querySelector("button");
-const sequence = "courtyard";
-const entryURL = new URL(location.href);
-if (entryURL.searchParams.has("sequence")) {
-  entryURL.searchParams.delete("sequence");
-  history.replaceState(history.state, "", entryURL);
-}
+const picker = section.querySelector(".motion-picker");
+const select = picker.querySelector("select");
+const previous = picker.querySelector("[data-previous]");
+const next = picker.querySelector("[data-next]");
+const sequences = Array.from(select.options, option => option.value);
+let sequence, requestedFrame = 0, inView = false;
 let scene, clip, request, inputURL, frame = 0, animation = null;
 
 function status(text, canRetry = false) {
@@ -83,8 +83,9 @@ function seek(index) {
   video.currentTime = (clip.times[index] + end) / 2;
 }
 
-async function referenceVideo(signal) {
-  const response = await fetch(`assets/4d/${sequence}/input.mp4`, { signal });
+async function referenceVideo(name, signal) {
+  const filename = name === "courtyard" ? "input" : name;
+  const response = await fetch(`assets/4d/${name}/${filename}.mp4${reconstructionVersion}`, { signal });
   if (!response.ok) throw new Error("The synchronized video could not load");
   const bytes = await response.blob();
   if (signal.aborted) throw signal.reason;
@@ -121,6 +122,7 @@ async function loadReconstruction() {
   scene?.clear();
   play.textContent = "Play";
   enableControls(false);
+  slider.max = "0";
   slider.value = slider.defaultValue;
   slider.removeAttribute("aria-valuetext");
   readout.value = readout.defaultValue;
@@ -132,7 +134,7 @@ async function loadReconstruction() {
     if (controller.signal.aborted) return;
     scene ??= new MotionScene(canvas);
     const [data] = await Promise.all([
-      loadClip(sequence, controller.signal), referenceVideo(controller.signal)
+      loadClip(sequence, controller.signal), referenceVideo(sequence, controller.signal)
     ]);
     if (controller.signal.aborted) return;
     canvas.hidden = false;
@@ -140,11 +142,13 @@ async function loadReconstruction() {
     clip = data;
     slider.max = String(clip.times.length - 1);
     status("");
-    showFrame(0);
+    if (requestedFrame) seek(Math.min(requestedFrame, clip.times.length - 1));
+    else showFrame(0);
     poster.hidden = true;
     enableControls(true);
   } catch (error) {
     if (controller.signal.aborted) return;
+    controller.abort();
     console.error("4D viewer", error);
     canvas.hidden = true;
     poster.hidden = false;
@@ -152,10 +156,67 @@ async function loadReconstruction() {
   }
 }
 
+function readSelection() {
+  const url = new URL(location.href);
+  const name = url.searchParams.get("sequence");
+  const selected = sequences.includes(name) ? name : sequences[0];
+  const linkedFrame = Number(url.searchParams.get("frame"));
+  const priorFrame = requestedFrame;
+  requestedFrame = Number.isSafeInteger(linkedFrame) && linkedFrame > 0 ? linkedFrame - 1 : 0;
+  if (name && name !== selected) {
+    url.searchParams.delete("sequence");
+    url.searchParams.delete("frame");
+    requestedFrame = 0;
+    history.replaceState(history.state, "", url);
+  }
+  if (selected === sequence) {
+    if (clip && requestedFrame !== priorFrame) seek(Math.min(requestedFrame, clip.times.length - 1));
+    return;
+  }
+  sequence = selected;
+  select.value = sequence;
+  const title = select.selectedOptions[0].label;
+  previous.disabled = select.selectedIndex === 0;
+  next.disabled = select.selectedIndex === sequences.length - 1;
+  poster.src = `assets/4d/${sequence}/preview.webp${reconstructionVersion}`;
+  poster.alt = `World-space reconstruction of ${title}`;
+  poster.hidden = false;
+  video.poster = `assets/4d/${sequence}/input.webp${reconstructionVersion}`;
+  video.setAttribute("aria-label", `Synchronized input video for ${title}`);
+  video.closest("figure").classList.toggle("landscape", sequence !== "courtyard");
+  if (inView) loadReconstruction();
+}
+
+function chooseSequence(index) {
+  const url = new URL(location.href);
+  url.searchParams.set("sequence", sequences[index]);
+  url.searchParams.delete("frame");
+  url.hash = section.id;
+  history.pushState(null, "", url);
+  readSelection();
+}
+
+function saveFrameLink() {
+  if (!clip) return;
+  const url = new URL(location.href);
+  url.searchParams.set("sequence", sequence);
+  url.searchParams.set("frame", String(frame + 1));
+  url.hash = section.id;
+  history.replaceState(history.state, "", url);
+  requestedFrame = frame;
+}
+
+select.addEventListener("change", () => chooseSequence(select.selectedIndex));
+previous.addEventListener("click", () => chooseSequence(select.selectedIndex - 1));
+next.addEventListener("click", () => chooseSequence(select.selectedIndex + 1));
+window.addEventListener("popstate", readSelection);
+readSelection();
+picker.hidden = false;
+
 retry.addEventListener("click", loadReconstruction);
 play.addEventListener("click", async () => {
   if (!clip) return;
-  if (!video.paused) { video.pause(); return; }
+  if (!video.paused) { video.pause(); saveFrameLink(); return; }
   if (video.ended || frame === clip.times.length - 1) { video.currentTime = 0; showFrame(0); }
   try { await video.play(); }
   catch (error) {
@@ -164,8 +225,11 @@ play.addEventListener("click", async () => {
 });
 video.addEventListener("play", () => { play.textContent = "Pause"; startClock(); });
 video.addEventListener("pause", () => { play.textContent = "Play"; stopClock(); });
-video.addEventListener("ended", () => { if (clip) showFrame(clip.times.length - 1); });
+video.addEventListener("ended", () => {
+  if (clip && video.ended) { showFrame(clip.times.length - 1); saveFrameLink(); }
+});
 slider.addEventListener("input", () => { if (clip) seek(Number(slider.value)); });
+slider.addEventListener("change", saveFrameLink);
 follow.addEventListener("change", () => { scene.follow = follow.checked; scene.resetView(); });
 cloud.addEventListener("change", () => { scene.cloud.visible = cloud.checked; scene.render(); });
 reset.addEventListener("click", () => scene.resetView());
@@ -176,10 +240,12 @@ if (typeof IntersectionObserver === "function") {
   const observer = new IntersectionObserver(entries => {
     if (entries[0].isIntersecting) {
       observer.disconnect();
+      inView = true;
       loadReconstruction();
     }
   }, { rootMargin: "200px" });
   observer.observe(section);
 } else {
+  inView = true;
   loadReconstruction();
 }

@@ -174,6 +174,20 @@ h2, .demo-group > h3 {
 .abstract-section p { text-align: justify; }
 .prose strong { font-weight: 690; color: var(--ink); }
 .motion-viewer, .demo-group .gallery { margin-top: 1.1rem; }
+.motion-picker {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: .65rem; margin-bottom: .65rem;
+}
+.motion-picker label { color: var(--body); font-size: .88rem; font-weight: 600; }
+.motion-picker select, .motion-navigation button {
+  min-height: 2.55rem; padding: .38rem .7rem; border: 1px solid var(--line);
+  border-radius: .38rem; background: white; color: var(--ink); font: inherit; font-size: .92rem;
+}
+.motion-picker select { width: 100%; text-overflow: ellipsis; }
+.motion-picker select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.motion-navigation { display: flex; gap: .35rem; }
+.motion-navigation button:hover:enabled { background: var(--tint); }
+.motion-navigation button:disabled { color: var(--muted); opacity: .5; cursor: default; }
 .motion-timeline, .motion-tools, .motion-options { display: flex; align-items: center; }
 .motion-reset, .motion-message button {
   min-height: 2.15rem; padding: .32rem .75rem; border: 1px solid transparent; border-radius: .36rem;
@@ -194,7 +208,8 @@ h2, .demo-group > h3 {
   border: 1px solid #ccd3cf; border-radius: .42rem; overflow: hidden; background: white;
   pointer-events: none;
 }
-.motion-input video { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: contain; background: #e4e8e5; }
+.motion-input.landscape { width: clamp(6.4rem, 23%, 13rem); }
+.motion-input video { display: block; width: 100%; height: auto; object-fit: contain; background: #e4e8e5; }
 .motion-input figcaption { display: block; padding: .18rem .35rem; font-size: .69rem; text-align: center; color: var(--body); }
 .motion-message {
   position: absolute; left: 50%; bottom: .75rem; transform: translateX(-50%);
@@ -214,6 +229,11 @@ h2, .demo-group > h3 {
 .motion-options input { margin: 0; accent-color: #186b63; }
 .motion-options .motion-reset { font-size: .8rem; }
 @media (max-width: 36rem) {
+  .motion-picker { grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .6rem; }
+  .motion-picker select { grid-column: 1 / -1; grid-row: 2; }
+  .motion-navigation { justify-self: end; }
+  .motion-navigation button { min-height: 2.1rem; font-size: .84rem; }
+  .motion-input.landscape { width: clamp(5.5rem, 28%, 8rem); }
   .motion-stage { height: clamp(17rem, 86vw, 24rem); }
   .motion-input { right: .45rem; top: .45rem; }
   .motion-timeline { gap: .45rem; }
