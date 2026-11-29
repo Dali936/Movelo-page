@@ -94,7 +94,13 @@ sup { font-size: .65em; line-height: 0; vertical-align: super; }
   font-size: .9rem; font-weight: 650; text-decoration: none;
 }
 .button:hover, .copy-button:hover, .close-dialog:hover { background: var(--tint); border-color: #999; }
+.button:disabled { background: var(--tint); border-color: var(--line); color: #707070; cursor: not-allowed; }
 .button.primary { border-color: var(--ink); }
+.paper-icon {
+  display: inline-grid; place-items: center; width: .8rem; height: 1rem;
+  border: 1.3px solid currentColor; border-radius: 2px;
+}
+.paper-icon::after { content: ""; width: 60%; height: .27rem; border-block: 1px solid currentColor; }
 .film-icon {
   display: inline-grid; place-items: center; width: 1rem; height: .78rem;
   border: 1.3px solid currentColor; border-radius: 2px;
@@ -102,7 +108,7 @@ sup { font-size: .65em; line-height: 0; vertical-align: super; }
 .film-icon::after {
   content: ""; margin-left: .06rem; border-block: .16rem solid transparent; border-left: .24rem solid currentColor;
 }
-.braces { font: 650 .94rem ui-monospace, monospace; letter-spacing: -.14em; margin-right: .12em; }
+.symbol-icon { font: 650 .94rem ui-monospace, monospace; letter-spacing: -.14em; margin-right: .12em; }
 
 .teaser, .gallery, .method-figure {
   border: 1px solid var(--line); border-radius: .75rem; background: white; overflow: hidden;
@@ -226,6 +232,10 @@ body:has(dialog[open]) { overflow: hidden; }
   .gallery-panel .media-surface { min-height: 11rem; }
   .method-figure .media-surface { padding: .35rem; }
 }
+@container (max-width: 32rem) {
+  .resource-links { display: grid; grid-template-columns: repeat(2, max-content); gap: .38rem; }
+  .button { padding-inline: .77rem; }
+}
 @media (max-width: 30rem) {
   .wrap { width: calc(100% - 1.6rem); }
   .nav-inner { gap: .5rem; }
@@ -234,8 +244,6 @@ body:has(dialog[open]) { overflow: hidden; }
   .nav-links a { font-size: .82rem; }
   .authors { gap: .16rem .75rem; font-size: 1rem; }
   .affiliations { display: grid; gap: .1rem; font-size: .83rem; }
-  .resource-links { gap: .38rem; }
-  .button { padding-inline: .77rem; }
   .teaser .media-surface { padding: .75rem .38rem; }
   .projection-clips video { aspect-ratio: 3 / 1; }
   .gallery-tabs { gap: .1rem; padding: .38rem .15rem; }
