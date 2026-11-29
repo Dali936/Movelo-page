@@ -23,41 +23,52 @@ for (const figure of document.querySelectorAll("figure[data-video]")) {
   posterLink.replaceWith(video);
 }
 
-const tabList = document.querySelector(".gallery-tabs");
-const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+for (const tabList of document.querySelectorAll(".gallery-tabs")) {
+  const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
 
-function showTab(selected) {
-  for (const tab of tabs) {
-    const active = tab === selected;
-    const panel = document.getElementById(tab.getAttribute("aria-controls"));
-    tab.setAttribute("aria-selected", String(active));
-    tab.tabIndex = active ? 0 : -1;
-    panel.hidden = !active;
-    if (!active) panel.querySelector("video")?.pause();
+  function showTab(selected) {
+    for (const tab of tabs) {
+      const active = tab === selected;
+      const panel = document.getElementById(tab.getAttribute("aria-controls"));
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      panel.hidden = !active;
+      if (!active) panel.querySelector("video")?.pause();
+    }
   }
-}
 
-for (const [index, tab] of tabs.entries()) {
-  const panel = document.getElementById(tab.getAttribute("aria-controls"));
-  panel.setAttribute("role", "tabpanel");
-  panel.setAttribute("aria-labelledby", tab.id);
-  tab.addEventListener("click", () => showTab(tab));
-  tab.addEventListener("keydown", event => {
-    const targets = {
-      ArrowLeft: (index + tabs.length - 1) % tabs.length,
-      ArrowRight: (index + 1) % tabs.length,
-      Home: 0,
-      End: tabs.length - 1
-    };
-    if (!Object.hasOwn(targets, event.key)) return;
-    event.preventDefault();
-    const next = tabs[targets[event.key]];
-    showTab(next);
-    next.focus();
-  });
+  for (const [index, tab] of tabs.entries()) {
+    const panel = document.getElementById(tab.getAttribute("aria-controls"));
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tab.id);
+    tab.addEventListener("click", () => showTab(tab));
+    tab.addEventListener("keydown", event => {
+      const targets = {
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1
+      };
+      if (!Object.hasOwn(targets, event.key)) return;
+      event.preventDefault();
+      const next = tabs[targets[event.key]];
+      showTab(next);
+      next.focus();
+    });
+  }
+
+  function showLinkedPanel() {
+    const fragment = location.hash.slice(1);
+    const tab = tabs.find(item => item.getAttribute("aria-controls") === fragment || item.id === fragment);
+    if (!tab) return;
+    showTab(tab);
+    tabList.closest(".demo-group").scrollIntoView({ block: "start", behavior: "instant" });
+  }
+  showTab(tabs[0]);
+  tabList.hidden = false;
+  showLinkedPanel();
+  window.addEventListener("hashchange", showLinkedPanel);
 }
-showTab(tabs[0]);
-tabList.hidden = false;
 
 const dialog = document.getElementById("figure-dialog");
 if (typeof dialog.showModal === "function") {
@@ -84,7 +95,11 @@ if (typeof dialog.showModal === "function") {
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
-  dialog.addEventListener("close", () => opener?.focus({ preventScroll: true }));
+  dialog.addEventListener("close", () => {
+    if (document.activeElement === document.body || dialog.contains(document.activeElement)) {
+      opener?.focus({ preventScroll: true });
+    }
+  });
 }
 
 const copyButton = document.getElementById("copy-citation");

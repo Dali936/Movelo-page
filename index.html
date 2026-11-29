@@ -15,8 +15,8 @@
   <title>MoVelo · World-Grounded Human Motion Recovery</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preload" href="assets/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=6">
-  <script defer src="site.js"></script>
+  <link rel="stylesheet" href="style.css?v=854d15250848">
+  <script defer src="site.js?v=e94527d08302"></script>
   <script type="module" src="motion-viewer.js?v=a6a19fd5cf2d"></script>
 </head>
 <body>
@@ -120,69 +120,120 @@
           <noscript>Enable JavaScript to rotate the mesh and play the sequence.</noscript>
         </div>
       </section>
-      <section class="demo-group" aria-labelledby="scene-clips-heading">
+      <section id="human-scene" class="demo-group" aria-labelledby="scene-clips-heading">
         <h3 id="scene-clips-heading">Human–scene reconstruction</h3>
-        <div class="clip-grid scene-clips">
-          <figure class="clip">
-            <video controls playsinline preload="none" width="1920" height="1080" aria-labelledby="park-caption"
-                   poster="assets/videos/human-scene-1.webp" src="assets/videos/human-scene-1.mp4">
-              <a href="assets/videos/human-scene-1.mp4">Open the park path video</a>
-            </video>
-            <figcaption id="park-caption"><strong>Turning on a park path.</strong> Follow the walker’s forward motion through the turn.</figcaption>
-          </figure>
-          <figure class="clip">
-            <video controls playsinline preload="none" width="1920" height="1080" aria-labelledby="bench-caption"
-                   poster="assets/videos/human-scene-2.webp" src="assets/videos/human-scene-2.mp4">
-              <a href="assets/videos/human-scene-2.mp4">Open the courtyard bench video</a>
-            </video>
-            <figcaption id="bench-caption"><strong>Sitting up on a bench.</strong> Close-ups show where the hips and legs meet the seat.</figcaption>
-          </figure>
+        <div class="gallery scene-gallery">
+          <div class="gallery-tabs" role="tablist" aria-labelledby="scene-clips-heading" hidden>
+            <button type="button" role="tab" id="tab-park" aria-controls="view-park" aria-selected="true">Park path</button>
+            <button type="button" role="tab" id="tab-bench" aria-controls="view-bench" aria-selected="false" tabindex="-1">Courtyard bench</button>
+            <button type="button" role="tab" id="tab-scene" aria-controls="view-scene" aria-selected="false" tabindex="-1">Scene overview</button>
+          </div>
+          <div class="gallery-panel" id="view-park">
+            <figure class="clip">
+              <video controls playsinline preload="none" width="1920" height="1080" aria-labelledby="park-caption"
+                     poster="assets/videos/human-scene-1.webp" src="assets/videos/human-scene-1.mp4">
+                <a href="assets/videos/human-scene-1.mp4">Open the park path video</a>
+              </video>
+              <figcaption id="park-caption"><strong>Turning on a park path.</strong> Follow the walker’s forward motion through the turn.</figcaption>
+            </figure>
+          </div>
+          <div class="gallery-panel" id="view-bench">
+            <figure class="clip">
+              <video controls playsinline preload="none" width="1920" height="1080" aria-labelledby="bench-caption"
+                     poster="assets/videos/human-scene-2.webp" src="assets/videos/human-scene-2.mp4">
+                <a href="assets/videos/human-scene-2.mp4">Open the courtyard bench video</a>
+              </video>
+              <figcaption id="bench-caption"><strong>Sitting up on a bench.</strong> Close-ups show where the hips and legs meet the seat.</figcaption>
+            </figure>
+          </div>
+          <div class="gallery-panel" id="view-scene">
+            <figure data-video="">
+              <a class="media-surface" data-enlarge href="assets/scene-preview.webp" aria-label="Enlarge human–scene reconstructions">
+                <img src="assets/scene-preview.webp" width="2050" height="1018" alt="Teal human meshes move along outdoor paths, bend beside a bench, and traverse a stairway within reconstructed point clouds.">
+              </a>
+              <figcaption><span><strong>Human–scene reconstruction.</strong> Meshes at successive frames are shown within the recovered scene geometry.</span><span class="media-note" data-media-state>Paper figure</span></figcaption>
+            </figure>
+          </div>
         </div>
       </section>
-      <section class="demo-group" aria-labelledby="projection-clips-heading">
+      <section id="mesh-projection" class="demo-group" aria-labelledby="projection-clips-heading">
         <h3 id="projection-clips-heading">Mesh projection</h3>
         <p>From left to right, each video shows the input, Human3R and MoVelo.</p>
-        <div class="clip-grid projection-clips">
-          <figure class="clip">
-            <video controls playsinline preload="none" width="3840" height="720" aria-labelledby="running-caption"
-                   poster="assets/videos/mesh-proj-1.webp" src="assets/videos/mesh-proj-1.mp4">
-              <a href="assets/videos/mesh-proj-1.mp4">Open the running track video</a>
-            </video>
-            <figcaption id="running-caption"><strong>Running toward the camera.</strong> The wristband provides a reference for the projected wrist.</figcaption>
-          </figure>
-          <figure class="clip">
-            <video controls playsinline preload="none" width="3840" height="720" aria-labelledby="exercise-caption"
-                   poster="assets/videos/mesh-proj-2.webp" src="assets/videos/mesh-proj-2.mp4">
-              <a href="assets/videos/mesh-proj-2.mp4">Open the indoor exercise video</a>
-            </video>
-            <figcaption id="exercise-caption"><strong>Indoor exercise.</strong> Compare how each mesh follows the bent knee and outstretched hand.</figcaption>
-          </figure>
+        <div class="gallery projection-gallery">
+          <div class="gallery-tabs" role="tablist" aria-labelledby="projection-clips-heading" hidden>
+            <button type="button" role="tab" id="tab-running" aria-controls="view-running" aria-selected="true">Running track</button>
+            <button type="button" role="tab" id="tab-exercise" aria-controls="view-exercise" aria-selected="false" tabindex="-1">Indoor exercise</button>
+          </div>
+          <div class="gallery-panel" id="view-running">
+            <figure class="clip">
+              <video controls playsinline preload="none" width="3840" height="720" aria-labelledby="running-caption"
+                     poster="assets/videos/mesh-proj-1.webp" src="assets/videos/mesh-proj-1.mp4">
+                <a href="assets/videos/mesh-proj-1.mp4">Open the running track video</a>
+              </video>
+              <figcaption id="running-caption"><strong>Running toward the camera.</strong> The wristband provides a reference for the projected wrist.</figcaption>
+            </figure>
+          </div>
+          <div class="gallery-panel" id="view-exercise">
+            <figure class="clip">
+              <video controls playsinline preload="none" width="3840" height="720" aria-labelledby="exercise-caption"
+                     poster="assets/videos/mesh-proj-2.webp" src="assets/videos/mesh-proj-2.mp4">
+                <a href="assets/videos/mesh-proj-2.mp4">Open the indoor exercise video</a>
+              </video>
+              <figcaption id="exercise-caption"><strong>Indoor exercise.</strong> Compare how each mesh follows the bent knee and outstretched hand.</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
-      <h3 class="stills-heading" id="world-motion">Motion in world coordinates</h3>
-      <div class="gallery">
-        <div class="gallery-tabs" role="tablist" aria-labelledby="world-motion" hidden>
-          <button type="button" role="tab" id="tab-scene" aria-controls="view-scene" aria-selected="true">Human–scene</button>
-          <button type="button" role="tab" id="tab-trajectories" aria-controls="view-trajectories" aria-selected="false" tabindex="-1">Trajectories</button>
+      <section id="world-motion" class="demo-group" aria-labelledby="trajectories-heading">
+        <h3 id="trajectories-heading">World-space trajectories</h3>
+        <p>EMDB-2 walking paths in meters. Gray shows ground truth, pink Human3R, and blue MoVelo.</p>
+        <div class="gallery trajectory-gallery">
+          <div class="gallery-tabs" role="tablist" aria-labelledby="trajectories-heading" hidden>
+            <button type="button" role="tab" id="tab-p2-24" aria-controls="view-p2-24" aria-selected="true">P2 outdoor</button>
+            <button type="button" role="tab" id="tab-p4-35" aria-controls="view-p4-35" aria-selected="false" tabindex="-1">P4 indoor</button>
+            <button type="button" role="tab" id="tab-p4-36" aria-controls="view-p4-36" aria-selected="false" tabindex="-1">P4 outdoor</button>
+            <button type="button" role="tab" id="tab-trajectories" aria-controls="view-trajectories" aria-selected="false" tabindex="-1">All walks</button>
+          </div>
+          <div class="gallery-panel" id="view-p2-24">
+            <figure>
+              <a class="media-surface" data-enlarge href="assets/trajectories/p2-24.webp" aria-label="Enlarge the P2_24 trajectory comparison">
+                <img src="assets/trajectories/p2-24.webp" width="1290" height="1130" loading="lazy" alt="Top-down outdoor walking paths for EMDB-2 sequence P2_24, comparing ground truth, Human3R, and MoVelo.">
+              </a>
+              <figcaption><span><strong>EMDB-2 sequence P2_24.</strong> Outdoor walk in the world X–Z plane.</span>
+                <a class="enlarge-link" data-enlarge href="assets/trajectories/p2-24.webp" aria-label="Expand the P2_24 plot">Expand</a>
+              </figcaption>
+            </figure>
+          </div>
+          <div class="gallery-panel" id="view-p4-35">
+            <figure>
+              <a class="media-surface" data-enlarge href="assets/trajectories/p4-35.webp" aria-label="Enlarge the P4_35 trajectory comparison">
+                <img src="assets/trajectories/p4-35.webp" width="1290" height="1130" loading="lazy" alt="Top-down indoor walking paths for EMDB-2 sequence P4_35, comparing ground truth, Human3R, and MoVelo.">
+              </a>
+              <figcaption><span><strong>EMDB-2 sequence P4_35.</strong> Indoor walk in the world X–Z plane.</span>
+                <a class="enlarge-link" data-enlarge href="assets/trajectories/p4-35.webp" aria-label="Expand the P4_35 plot">Expand</a>
+              </figcaption>
+            </figure>
+          </div>
+          <div class="gallery-panel" id="view-p4-36">
+            <figure>
+              <a class="media-surface" data-enlarge href="assets/trajectories/p4-36.webp" aria-label="Enlarge the P4_36 trajectory comparison">
+                <img src="assets/trajectories/p4-36.webp" width="1290" height="1130" loading="lazy" alt="Top-down outdoor walking paths for EMDB-2 sequence P4_36, comparing ground truth, Human3R, and MoVelo.">
+              </a>
+              <figcaption><span><strong>EMDB-2 sequence P4_36.</strong> Outdoor walk in the world X–Z plane.</span>
+                <a class="enlarge-link" data-enlarge href="assets/trajectories/p4-36.webp" aria-label="Expand the P4_36 plot">Expand</a>
+              </figcaption>
+            </figure>
+          </div>
+          <div class="gallery-panel" id="view-trajectories">
+            <figure>
+              <a class="media-surface" data-enlarge href="assets/trajectory-preview.webp" aria-label="Enlarge the EMDB-2 trajectories">
+                <img src="assets/trajectory-preview.webp" width="1750" height="571" loading="lazy" alt="Top-down X–Z trajectories for three EMDB-2 walks, comparing ground truth in gray, Human3R in pink, and MoVelo in blue.">
+              </a>
+              <figcaption><span><strong>World-space trajectories.</strong> Two outdoor walks flank an indoor walk. Axes are measured in meters.</span><span class="media-note">Paper figure</span></figcaption>
+            </figure>
+          </div>
         </div>
-        <!-- Each panel accepts a new poster in the link and image, and an optional MP4 in data-video. -->
-        <div class="gallery-panel" id="view-scene">
-          <figure data-video="">
-            <a class="media-surface" data-enlarge href="assets/scene-preview.webp" aria-label="Enlarge human–scene reconstructions">
-              <img src="assets/scene-preview.webp" width="2050" height="1018" alt="Teal human meshes move along outdoor paths, bend beside a bench, and traverse a stairway within reconstructed point clouds.">
-            </a>
-            <figcaption><span><strong>Human–scene reconstruction.</strong> Meshes at successive frames are shown within the recovered scene geometry.</span><span class="media-note" data-media-state>Paper figure</span></figcaption>
-          </figure>
-        </div>
-        <div class="gallery-panel" id="view-trajectories">
-          <figure>
-            <a class="media-surface" data-enlarge href="assets/trajectory-preview.webp" aria-label="Enlarge the EMDB-2 trajectories">
-              <img src="assets/trajectory-preview.webp" width="1750" height="571" loading="lazy" alt="Top-down X–Z trajectories for three EMDB-2 walks, comparing ground truth in gray, Human3R in pink, and MoVelo in blue.">
-            </a>
-            <figcaption><span><strong>World-space trajectories.</strong> Two outdoor walks flank an indoor walk. Axes are measured in meters.</span><span class="media-note">Paper figure</span></figcaption>
-          </figure>
-        </div>
-      </div>
+      </section>
     </section>
 
     <section id="method" class="wrap section" aria-labelledby="method-heading">
