@@ -1,3 +1,4 @@
+const reconstructionVersion = new URL(import.meta.url).search;
 const section = document.querySelector("#interactive-4d");
 const canvas = section.querySelector("canvas");
 const poster = section.querySelector(".motion-poster");
@@ -33,7 +34,7 @@ function enableControls(ready) {
 function selectAppearance(name) {
   const choice = clips[name];
   for (const button of choices) button.setAttribute("aria-pressed", String(button.dataset.sequence === name));
-  poster.src = `assets/4d/${name}/preview.webp`;
+  poster.src = `assets/4d/${name}/preview.webp${reconstructionVersion}`;
   poster.alt = choice.alt;
   input.dataset.shape = choice.shape;
   video.poster = `assets/4d/${name}/input.webp`;
@@ -142,7 +143,7 @@ async function selectClip(name, updateURL = false) {
     history.replaceState(null, "", url);
   }
   try {
-    const { MotionScene, loadClip } = await import("./motion-scene.js");
+    const { MotionScene, loadClip } = await import(`./motion-scene.js${reconstructionVersion}`);
     if (controller.signal.aborted) return;
     scene ??= new MotionScene(canvas);
     const [data] = await Promise.all([

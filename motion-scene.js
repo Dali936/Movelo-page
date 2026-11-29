@@ -1,9 +1,12 @@
 import * as THREE from "./assets/4d/engine.min.js";
 
 const assetRoot = new URL("./assets/4d/", import.meta.url);
+const reconstructionVersion = new URL(import.meta.url).search;
 
 async function getFile(path, signal) {
-  const response = await fetch(new URL(path, assetRoot), { signal });
+  const url = new URL(path, assetRoot);
+  url.search = reconstructionVersion;
+  const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`Could not load ${path} (HTTP ${response.status})`);
   return response;
 }
