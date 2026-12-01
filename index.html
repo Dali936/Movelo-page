@@ -15,7 +15,7 @@
   <title>MoVelo · World-Grounded Human Motion Recovery</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preload" href="assets/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2dc9c17ee173">
+  <link rel="stylesheet" href="style.css?v=041dee402c58">
   <script defer src="site.js?v=e94527d08302"></script>
   <script type="module" src="motion-viewer.js?v=ceb894023539"></script>
 </head>
@@ -62,19 +62,11 @@
         <a class="button" href="#bibtex"><span class="symbol-icon" aria-hidden="true">{ }</span> BibTeX</a>
       </div>
 
-      <!-- Set data-video to a relative MP4 path when the teaser is ready. -->
-      <figure class="teaser" data-video="">
-        <div class="figure-bar">
-          <span class="figure-title"><span class="frame-mark" aria-hidden="true"></span> Reconstruction teaser</span>
-          <span class="media-note" data-media-state>Paper figure</span>
-        </div>
-        <a class="media-surface" href="assets/walking-teaser.webp" data-enlarge aria-label="Enlarge the walking-sequence teaser">
-          <img src="assets/walking-teaser.webp" width="1840" height="899" fetchpriority="high" alt="A reconstructed city square with successive human meshes tracing a walk across it. Eight input video frames appear below.">
-        </a>
-        <figcaption><span><strong>A walk through a city square.</strong> Successive body meshes share one world coordinate system.</span>
-          <a class="enlarge-link" data-enlarge href="assets/walking-teaser.webp" aria-label="Expand walking sequence">Expand</a>
-        </figcaption>
-      </figure>
+      <video id="overview-video" controls playsinline preload="metadata" width="1920" height="1080"
+             aria-label="MoVelo paper overview with English narration and captions"
+             poster="assets/videos/movelo-overview-en.webp" src="assets/videos/movelo-overview-en.mp4">
+        <a href="assets/videos/movelo-overview-en.mp4">Watch the MoVelo paper overview (MP4)</a>
+      </video>
     </header>
 
     <section id="abstract" class="content-block abstract-section" aria-labelledby="abstract-heading">
