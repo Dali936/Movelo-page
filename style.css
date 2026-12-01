@@ -275,7 +275,14 @@ th small { font-size: .78rem; color: var(--muted); font-weight: 450; }
 .citation-section pre {
   margin: 1.12rem 0 0; border-radius: .55rem; padding: 1.25rem clamp(.85rem, 3vw, 1.6rem);
   background: var(--tint); border: 1px solid var(--line); color: var(--body);
-  white-space: pre-wrap; overflow-wrap: anywhere; font: .87rem/1.62 ui-monospace, monospace;
+  white-space: pre; overflow-x: auto; overscroll-behavior-x: contain;
+  font: .87rem/1.62 ui-monospace, monospace;
+}
+@media (pointer: fine) {
+  .citation-section pre::-webkit-scrollbar { height: .75rem; }
+  .citation-section pre::-webkit-scrollbar-thumb {
+    background: var(--muted); border: 2px solid var(--tint); border-radius: .5rem;
+  }
 }
 .copy-status:not(:empty) { margin-top: .45rem; font-size: .9rem; color: var(--accent); }
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem 2rem; }
